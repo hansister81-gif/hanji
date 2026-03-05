@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>슈터본부 개발효율화 주요 사례</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap');
+@page { size: 1920px 1080px; margin: 0; }
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans KR',sans-serif;color:#222;background:#c8c8c8;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+
+:root{
+  --navy:#1B2D4F;--blue:#2B6CB0;--blue-light:#EBF4FF;--slate:#2D3748;--gray:#4A5568;
+  --light:#F7FAFC;--border:#D2D6DC;--green:#276749;--green-bg:#F0FFF4;
+  --red:#C53030;--red-bg:#FFF5F5;--amber:#B7791F;--amber-bg:#FFFFF0;
+  --c1:#C27A3A;--c2:#6B5FAD;--c3:#2B6CB0;
+  --kpi-blue:#1565C0;--kpi-teal:#00897B;
+}
+.slide{width:1920px;height:1080px;background:#fff;position:relative;overflow:hidden;page-break-after:always;break-after:page;}
+@media screen{.slide{margin:20px auto;box-shadow:0 2px 16px rgba(0,0,0,.13);}}
+@media print{body{background:none;}.slide{margin:0;box-shadow:none;}}
+
+.si{position:absolute;inset:0;padding:60px 90px 50px;display:flex;flex-direction:column;}
+.band{position:absolute;top:0;left:0;right:0;height:5px;z-index:10;background:linear-gradient(to right,var(--navy) 0%,var(--navy) 48%,#00b0d4 54%,#c8d820 62%,#c8d820 100%);}
+.ft{position:absolute;bottom:0;left:0;right:0;height:5px;background:var(--navy);}
+.pg{position:absolute;bottom:20px;right:48px;font-size:20px;color:var(--gray);}
+
+/* 공통 헤더 */
+.sh{display:flex;align-items:baseline;gap:18px;padding-bottom:16px;margin-bottom:32px;border-bottom:3px solid var(--navy);flex-shrink:0;}
+.sh .sn{font-size:24px;font-weight:700;color:var(--blue);background:var(--blue-light);padding:5px 20px;border-radius:5px;}
+.sh h2{font-size:48px;font-weight:700;color:var(--navy);}
+.sh .sub{font-size:22px;font-weight:400;color:var(--gray);margin-left:auto;}
+
+/* 프로세스 플로우 */
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.flow .step{background:var(--light);border:1px solid var(--border);border-radius:6px;padding:10px 20px;font-size:20px;color:#333;white-space:nowrap;}
+.flow .step.manual{background:var(--red-bg);border-color:rgba(197,48,48,.2);color:var(--red);}
+.flow .step.auto{background:var(--green-bg);border-color:rgba(39,103,73,.2);color:var(--green);}
+.flow .step.human{background:var(--blue-light);border-color:rgba(43,108,176,.2);color:var(--blue);}
+.flow .arr{color:var(--border);font-size:24px;flex-shrink:0;}
+
+/* 지표 카드 */
+.metrics{display:flex;gap:16px;flex-wrap:wrap;}
+.m{background:var(--light);border:1px solid var(--border);border-radius:8px;padding:20px 28px;text-align:center;min-width:160px;}
+.m .mv{font-size:40px;font-weight:900;color:var(--navy);line-height:1;}
+.m .ml{font-size:16px;color:var(--gray);margin-top:6px;}
+
+/* 플레이스홀더 */
+.placeholder{
+  border:2px dashed var(--border);border-radius:10px;
+  background:repeating-linear-gradient(45deg,#fafafa,#fafafa 10px,#f0f0f0 10px,#f0f0f0 20px);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gray);font-size:18px;font-weight:500;text-align:center;
+  padding:20px;min-height:120px;
+}
+
+/* 2단 레이아웃 */
+.two-col{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+.two-col.wide-left{grid-template-columns:1.2fr 0.8fr;}
+.two-col.wide-right{grid-template-columns:0.8fr 1.2fr;}
+
+/* 섹션 박스 */
+.box{border:1px solid var(--border);border-radius:10px;padding:28px 32px;display:flex;flex-direction:column;}
+.box h3{font-size:32px;font-weight:700;color:var(--navy);margin-bottom:14px;}
+.box h4{font-size:20px;font-weight:600;color:var(--navy);margin:12px 0 8px;}
+.box p,.box li{font-size:22px;line-height:1.65;color:#333;}
+.box ul{padding-left:24px;}
+.box .label{font-size:17px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.box.accent-top{border-top:4px solid var(--navy);}
+
+/* 테이블 (S10, Appendix) */
+.tbl{flex:1;overflow:hidden;}
+.tbl table{width:100%;border-collapse:collapse;}
+.tbl thead th{background:var(--navy);color:#fff;font-weight:600;padding:12px 14px;text-align:center;font-size:18px;}
+.tbl thead th:first-child{text-align:left;}
+.tbl tbody td{padding:11px 14px;text-align:center;border-bottom:1px solid var(--border);color:#222;font-size:18px;}
+.tbl tbody td:first-child{text-align:left;font-weight:500;}
+.tbl tbody tr:last-child td{border-bottom:2px solid var(--navy);}
+.tbl tbody tr:nth-child(even){background:var(--light);}
+.v-hl{color:var(--blue);font-weight:700;}
+
+/* 작은 테이블 (사례 내부) */
+.stbl{width:100%;border-collapse:collapse;margin:8px 0;}
+.stbl th{background:var(--light);color:var(--navy);font-weight:600;padding:12px 16px;text-align:left;font-size:19px;border-bottom:2px solid var(--navy);}
+.stbl td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:18px;color:#222;vertical-align:top;}
+
+/* 표지 전용 */
+.s-cover{display:flex;align-items:stretch;}
+.cv-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:80px 110px;}
+.cv-main .tag{display:inline-block;font-size:20px;font-weight:600;color:#fff;background:var(--navy);padding:10px 28px;border-radius:4px;letter-spacing:3px;text-transform:uppercase;margin-bottom:40px;align-self:flex-start;}
+.cv-main h1{font-size:96px;font-weight:900;color:var(--navy);line-height:1.15;letter-spacing:-2px;margin-bottom:24px;}
+.cv-main h1 b{font-weight:900;color:var(--blue);}
+.cv-main .sub2{font-size:34px;font-weight:400;color:var(--slate);margin-bottom:56px;}
+.cv-main .meta{display:flex;gap:44px;font-size:22px;color:var(--gray);}
+.cv-main .meta span{display:flex;align-items:center;gap:10px;}
+.cv-main .meta .d{width:7px;height:7px;border-radius:50%;background:var(--blue);}
+.cv-side{width:500px;background:var(--light);border-left:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:56px;padding:0 52px;}
+.cv-s{text-align:center;}
+.cv-s .v{font-size:88px;font-weight:900;color:var(--navy);line-height:1;}
+.cv-s .v i{font-style:normal;font-size:38px;font-weight:400;color:var(--gray);}
+.cv-s .l{font-size:20px;color:var(--gray);margin-top:8px;font-weight:500;}
+
+/* Overview 카드 */
+.ov-cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.ov{border:1px solid var(--border);border-radius:12px;border-top:5px solid var(--border);padding:40px 38px 34px;display:flex;flex-direction:column;}
+.ov.t1{border-top-color:var(--c1);} .ov.t2{border-top-color:var(--c2);} .ov.t3{border-top-color:var(--c3);}
+.ov .ol{font-size:20px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px;}
+.ov.t1 .ol{color:var(--c1);} .ov.t2 .ol{color:var(--c2);} .ov.t3 .ol{color:var(--c3);}
+.ov h3{font-size:38px;font-weight:700;color:var(--navy);line-height:1.3;margin-bottom:14px;}
+.ov .od{font-size:21px;line-height:1.65;color:#333;flex-grow:1;}
+.ov .ocs{border-top:1px solid var(--border);padding-top:18px;margin-top:22px;display:flex;flex-direction:column;gap:12px;}
+.ov .cr{display:flex;align-items:center;font-size:21px;color:#333;}
+.ov .cd{width:7px;height:7px;border-radius:50%;margin-right:12px;flex-shrink:0;}
+.ov.t1 .cd{background:var(--c1);} .ov.t2 .cd{background:var(--c2);} .ov.t3 .cd{background:var(--c3);}
+.ov .cp{margin-left:auto;font-size:19px;font-weight:700;padding:3px 10px;border-radius:4px;flex-shrink:0;}
+.ov.t1 .cp{color:var(--c1);background:rgba(194,122,58,.08);} .ov.t2 .cp{color:var(--c2);background:rgba(107,95,173,.08);} .ov.t3 .cp{color:var(--c3);background:rgba(43,108,176,.08);}
+
+/* As-Is / To-Be */
+.needs{flex:1;display:grid;grid-template-columns:1fr 48px 1fr;align-items:stretch;}
+.ncol{display:flex;flex-direction:column;}
+.ncol .cl{font-size:22px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding-bottom:12px;margin-bottom:18px;flex-shrink:0;}
+.ncol .cl.r{color:var(--red);border-bottom:3px solid var(--red);}
+.ncol .cl.g{color:var(--green);border-bottom:3px solid var(--green);}
+.ncol .cards{flex:1;display:flex;flex-direction:column;gap:14px;}
+.nd{flex:1;border:1px solid var(--border);border-radius:10px;padding:24px 32px;display:flex;flex-direction:column;justify-content:center;}
+.nd .t{display:inline-block;font-size:17px;font-weight:600;padding:3px 12px;border-radius:4px;margin-bottom:10px;align-self:flex-start;}
+.nd.rr .t{background:var(--red-bg);color:var(--red);}
+.nd.gg .t{background:var(--green-bg);color:var(--green);}
+.nd h4{font-size:28px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+.nd p{font-size:21px;line-height:1.6;color:#333;}
+.amid{display:flex;align-items:center;justify-content:center;}
+.amid svg{width:36px;height:36px;color:var(--border);}
+</style>
+</head>
+<body>
+
+<!-- ═══ S1: 표지 ═══ -->
+<div class="slide s-cover">
+  <div class="band"></div>
+  <div class="cv-main">
+    <span class="tag">Shooter Division</span>
+    <h1><b>개발효율화</b> 주요 사례</h1>
+    <p class="sub2">AI · 자동화 · 데이터 기반의 개발 파이프라인 혁신</p>
+    <div class="meta">
+      <span><span class="d"></span>넥슨코리아 슈터본부</span>
+      <span><span class="d"></span>2026년 3월</span>
+      <span><span class="d"></span>9개 핵심 사례 · 3개 개선 영역</span>
+    </div>
+  </div>
+  <div class="cv-side">
+    <div class="cv-s"><div class="v">98<i>%</i></div><div class="l">최대 시간 단축률</div></div>
+    <div class="cv-s"><div class="v">9<i>건</i></div><div class="l">핵심 WOW 사례</div></div>
+    <div class="cv-s"><div class="v">19<i>건</i></div><div class="l">전체 효율화 항목</div></div>
+  </div>
+  <div class="ft"></div>
+</div>
+
+<!-- ═══ S2: 개선 필요성 ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">01</span><h2>개선 필요성 및 추진 목적</h2></div>
+    <div class="needs">
+      <div class="ncol">
+        <div class="cl r">As-Is — 기존 과제</div>
+        <div class="cards">
+          <div class="nd rr"><span class="t">과제 1</span><h4>반복적 수동 작업</h4><p>치트 탐지/조치, 이벤트 코드 작성, 리뷰 번역 등 핵심 업무 외 수동 리소스가 과다 투입되는 구조</p></div>
+          <div class="nd rr"><span class="t">과제 2</span><h4>특정 인력 의존 및 병목</h4><p>R 스크립트는 팀장 1인만 실행 가능, 코드 리뷰 대기 0.5~2일, 시장 분석은 개인 경험에 의존</p></div>
+          <div class="nd rr"><span class="t">과제 3</span><h4>휴먼 에러 및 품질 편차</h4><p>수동 코딩으로 인한 라이브 이슈, 작업자 간 텍스처 퀄리티 편차, 컨벤션 불일치</p></div>
+        </div>
+      </div>
+      <div class="amid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="ncol">
+        <div class="cl g">To-Be — 추진 목적</div>
+        <div class="cards">
+          <div class="nd gg"><span class="t">목표 1</span><h4>AI·자동화로 병목 해소</h4><p>24시간 안티치트 자동 대응, AI 에이전트 기반 코드/이벤트 자동 생성, 리뷰 분석 전 과정 자동화</p></div>
+          <div class="nd gg"><span class="t">목표 2</span><h4>데이터 기반 의사결정</h4><p>500개 게임 DB로 시장 포지셔닝 정량화, 리뷰 분석으로 핫픽스 근거 적시 제공</p></div>
+          <div class="nd gg"><span class="t">목표 3</span><h4>품질 상향 평준화</h4><p>AI 코드 리뷰로 컨벤션 자동 준수, AI 레퍼런스로 텍스처 퀄리티 편차 해소, 1인 3~5배 생산성</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="pg">02</span><div class="ft"></div>
+</div>
+
+<!-- ═══ S3: 주요 개선 영역 ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">02</span><h2>주요 개선 영역</h2></div>
+    <div class="ov-cards">
+      <div class="ov t1">
+        <div class="ol">영역 1</div>
+        <h3>라이브 보안</h3>
+        <p class="od">슈터 장르에 특화된 안티치트 대응 워크플로우를 자동화하여, 빈틈없고 신속하며 꾸준한 보안 체계 구축</p>
+        <div class="ocs">
+          <div class="cr"><span class="cd"></span>안티치트 대응 자동화<span class="cp">-100%</span></div>
+        </div>
+      </div>
+      <div class="ov t2">
+        <div class="ol">영역 2</div>
+        <h3>콘텐츠 개발 생산성</h3>
+        <p class="od">생성형 AI를 아트·영상 제작 파이프라인에 도입하여, 제작 속도와 결과물의 품질을 동시에 향상</p>
+        <div class="ocs">
+          <div class="cr"><span class="cd"></span>컨셉 아트 / 3D 텍스처<span class="cp">-30~50%</span></div>
+          <div class="cr"><span class="cd"></span>이벤트 페이지 / 마케팅 영상<span class="cp">-67~79%</span></div>
+        </div>
+      </div>
+      <div class="ov t3">
+        <div class="ol">영역 3</div>
+        <h3>라이브 서비스 생산성</h3>
+        <p class="od">AI 에이전트, 자체 개발 툴, 데이터 기반 분석 체계를 도입하여 개발·운영·의사결정 전 과정의 효율화</p>
+        <div class="ocs">
+          <div class="cr"><span class="cd"></span>인게임 이벤트 자동화<span class="cp">-98%</span></div>
+          <div class="cr"><span class="cd"></span>AI 코드 개발 환경<span class="cp">3~5배</span></div>
+          <div class="cr"><span class="cd"></span>Steam 리뷰/시장 분석<span class="cp">-99%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="pg">03</span><div class="ft"></div>
+</div>
+
+<!-- ═══ S4: [라이브 보안] 안티치트 자동화 ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">03</span><h2>안티치트 대응 자동화</h2><span class="sub">라이브 보안 · Snowflake + Airflow + Grafana + Python</span></div>
+    <div class="two-col">
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="box">
+          <div class="label">Before — 수동 대응</div>
+          <div class="flow" style="margin:8px 0;">
+            <span class="step manual">치트 프로그램 분석</span><span class="arr">→</span>
+            <span class="step manual">로그 조회</span><span class="arr">→</span>
+            <span class="step manual">제재 조치</span><span class="arr">→</span>
+            <span class="step manual">증거 수집</span><span class="arr">→</span>
+            <span class="step manual">모니터링</span>
+          </div>
+          <p style="font-size:22px;color:#333;line-height:1.7;">정기 탐지/조치에만 주 4시간 소요. 대응 공백 동안 치터 1명이 다수 유저에게 피해. 새로운 치트 유형 대응 시 비용이 계속 증가하는 구조.</p>
+        </div>
+        <div class="box">
+          <div class="label">After — 24시간 자동 워크플로우</div>
+          <div class="flow" style="margin:8px 0;">
+            <span class="step human">탐지/조치 조건 설정</span><span class="arr">→</span>
+            <span class="step auto">자동 탐지</span><span class="arr">→</span>
+            <span class="step auto">자동 조치</span><span class="arr">→</span>
+            <span class="step auto">결과 알림</span><span class="arr">→</span>
+            <span class="step auto">대시보드 리포트</span>
+          </div>
+          <p style="font-size:22px;color:#333;line-height:1.7;">담당자는 기존 케이스의 반복 대응 대신, <b>새로운 치트 케이스 발견과 정책 수립</b>에 집중. 25년 3월 라이브 이후 26종의 자동화 정책 추가 운영.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="metrics" style="flex-wrap:wrap;">
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">100%</div><div class="ml">수동 작업 자동화</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-teal)">26종</div><div class="ml">자동화 정책 운영 중</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">주 4h→0</div><div class="ml">정기 탐지/조치 시간</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-teal)">24시간</div><div class="ml">무중단 자동 대응</div></div>
+        </div>
+        <div class="placeholder" style="flex:1;">
+          📊 필요 자료: Grafana 대시보드 스크린샷<br>(자동 탐지/조치 현황 리포트 화면)
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="pg">04</span><div class="ft"></div>
+</div>
+
+<!-- ═══ S5: [콘텐츠] 컨셉아트 + 3D 텍스처 ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">04</span><h2>AI 기반 아트 제작</h2><span class="sub">콘텐츠 개발 생산성 · CSO실 아트유닛</span></div>
+    <div class="two-col">
+      <div class="box">
+        <h3>컨셉 아트 시안 제작</h3>
+        <div class="label">Gemini 엔터프라이즈 + Nano Banana · 2025 1Q~</div>
+        <h4>Before</h4>
+        <p>기획 텍스트 수령 → 원화가 레퍼런스 수집(24h) → 러프 스케치 → 리뷰 → 디테일 재질 묘사(16h) → 수정(8h)</p>
+        <h4>After</h4>
+        <p>기획 텍스트 → <b>AI 시안 10~20종 생성</b>(재질·삼면도 참고) → 원화가 발전 → AI 재질 시안 2~3종 추가 → 완성</p>
+        <div class="metrics" style="margin-top:12px;">
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">-50%</div><div class="ml">제작 시간 (32h→16h)</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">-50%</div><div class="ml">수정 시간 (8h→4h)</div></div>
+        </div>
+        <div class="placeholder" style="margin-top:12px;">🎨 필요 자료: AI 생성 초기 시안 vs 최종 결과물 비교 이미지</div>
+      </div>
+      <div class="box">
+        <h3>3D 모델링 텍스처 제작</h3>
+        <div class="label">Gemini + Nano Banana + ChatGPT · 2025 3Q~</div>
+        <h4>Before</h4>
+        <p>최종 원화 → 레퍼런스 수집 → 재질을 0에서 직접 그려 완성. 원화 디테일의 텍스처 활용 제약, 작업자 간 퀄리티 편차.</p>
+        <h4>After</h4>
+        <p>원화 → <b>AI로 3D 구현 용이하도록 원화 수정</b> → AI 레퍼런스 이미지 생성 → 베이스 활용 후 디테일 보완</p>
+        <div class="metrics" style="margin-top:12px;">
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">-25%</div><div class="ml">텍스처 제작 (주 40h→30h)</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-teal)">평준화</div><div class="ml">작업자 간 퀄리티 편차 해소</div></div>
+        </div>
+        <div class="placeholder" style="margin-top:12px;">🖼️ 필요 자료: AI 활용 전후 텍스처 비교 이미지</div>
+      </div>
+    </div>
+  </div>
+  <span class="pg">05</span><div class="ft"></div>
+</div>
+
+<!-- ═══ S6: [콘텐츠] 이벤트 페이지 + 마케팅 영상 ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">05</span><h2>이벤트·영상 제작 효율화</h2><span class="sub">콘텐츠 개발 생산성</span></div>
+    <div class="two-col">
+      <div class="box">
+        <h3>이벤트 페이지 제작</h3>
+        <div class="label">Figma + Midjourney / Nano Banana / Firefly · 슈터플랫폼실 UX디자인팀</div>
+        <h4>Before</h4>
+        <p>매번 신규 레이아웃+컨셉 디자인, 리소스를 아트 부서에 요청하여 수급. 유사 이벤트 반복 제작으로 생산성 저하, 업무 병목 및 대기 시간 발생.</p>
+        <h4>After</h4>
+        <p>메인 컨셉 디자인 후 <b>기존 템플릿을 빠르게 적용</b>하고, 생성형 AI를 통해 필요한 리소스를 <b>자체 제작</b>. 담당자가 직접 아트 리소스 생산자로 업무 범위 확장.</p>
+        <div class="metrics" style="margin-top:12px;">
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">-67%</div><div class="ml">페이지 (3일→10h)</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">-60%</div><div class="ml">배너 (0.5일→0.2일)</div></div>
+        </div>
+      </div>
+      <div class="box">
+        <h3>마케팅 영상 키 비주얼</h3>
+        <div class="label">Veo 3 등 생성형 AI · 슈터OPS실 브랜딩팀 · 2025.05~</div>
+        <h4>Before (6단계)</h4>
+        <p>리깅 기획/스토리보드 → 리깅 모션 수작업 → VFX·키프레임 → 합성 → 후반 → 최종 검수. 영상 1종에 평균 1~2주.</p>
+        <h4>After (3단계)</h4>
+        <p><b>리깅 프롬프트 작업 → AI 리깅/모션 자동 적용 → 영상 후반 작업</b>. 수정 요청 시 전면 재작업 → 부분 수정 가능.</p>
+        <div class="metrics" style="margin-top:12px;">
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">-79%</div><div class="ml">1.5주 → 2.5일</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-teal)">2~3배</div><div class="ml">월 처리 물량 (2~3종→5~6종)</div></div>
+        </div>
+        <p style="font-size:16px;color:var(--gray);margin-top:8px;">※ 참고자료: 예시_1~4.gif (노션 원문 첨부)</p>
+      </div>
+    </div>
+  </div>
+  <span class="pg">06</span><div class="ft"></div>
+</div>
+
+<!-- ═══ S7: [라이브 서비스] 인게임 이벤트 자동화 ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">06</span><h2>인게임 이벤트 제작 자동화</h2><span class="sub">라이브 서비스 생산성 · CSO실 라이브유닛 · AI 에이전트 + 런타임 테스팅</span></div>
+    <div class="two-col wide-left">
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="box">
+          <div class="label">Before — 전 과정 수동 (4주당 개발 10h + QA 50h)</div>
+          <div class="flow" style="margin:8px 0;">
+            <span class="step manual">패치리스트 확인</span><span class="arr">→</span>
+            <span class="step manual">C++ 코드 작성</span><span class="arr">→</span>
+            <span class="step manual">Event 테이블 작성</span><span class="arr">→</span>
+            <span class="step manual">스트링 제작</span><span class="arr">→</span>
+            <span class="step manual">QA 검증 (네트웍스+서버)</span>
+          </div>
+        </div>
+        <div class="box">
+          <div class="label">After — AI 에이전트가 코드/테이블/스트링 자동 생성</div>
+          <div class="flow" style="margin:8px 0;">
+            <span class="step human">패치리스트 확인</span><span class="arr">→</span>
+            <span class="step auto">C++ 코드 자동 작성</span><span class="arr">→</span>
+            <span class="step auto">Event 테이블 자동</span><span class="arr">→</span>
+            <span class="step auto">스트링 자동 제작</span><span class="arr">→</span>
+            <span class="step auto">런타임 테스팅</span><span class="arr">→</span>
+            <span class="step human">사업유닛 사전 검수</span><span class="arr">→</span>
+            <span class="step manual">QA 최종 검증</span>
+          </div>
+          <p style="font-size:18px;color:var(--gray);margin-top:16px;">* 각 단계별 단축 시간은 CSO실 라이브유닛 데이터 확보 후 플로우에 표기 예정</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="m" style="flex:none;"><div class="mv" style="font-size:48px;color:var(--kpi-blue)">-98%</div><div class="ml" style="font-size:16px;">개발 시간 (10h → 10분/4주)</div></div>
+        <div class="m" style="flex:none;"><div class="mv" style="font-size:48px;color:var(--kpi-blue)">-58%</div><div class="ml" style="font-size:16px;">QA 시간 (50h → 21h/4주)</div></div>
+        <div class="box" style="flex:1;">
+          <h4 style="font-size:18px;">담당자 역할 변화</h4>
+          <p style="font-size:20px;line-height:1.7;"><b>서버 개발자:</b> 수동 코드/테이블 작성 → 에이전트 출력물 검토 + 예외 케이스 처리<br><b>QA:</b> 자동 검증으로 시간 대폭 축소, 라이브 이슈 감소</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="pg">07</span><div class="ft"></div>
+</div>
+
+<!-- ═══ S8: [라이브 서비스] AI 코드 개발 환경 ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">07</span><h2>AI 기반 코드 개발 환경 고도화</h2><span class="sub">라이브 서비스 생산성 · 슈터플랫폼실 · Cursor IDE</span></div>
+    <div class="two-col wide-left">
+      <div class="box" style="overflow:hidden;">
+        <div class="label">도입 기능별 Before / After</div>
+        <table class="stbl">
+          <thead><tr><th style="width:22%;">기능</th><th style="width:28%;">기존</th><th style="width:28%;">AI 도입 후</th><th style="width:22%;">효과</th></tr></thead>
+          <tbody>
+            <tr><td><b>리뷰어 에이전트</b><br>(Skills + Sub-agent)</td><td>동료 리뷰 대기 0.5~2일, 관점 상이</td><td>스킬 기반 체크리스트로 즉시 1차 리뷰</td><td style="color:var(--green);font-weight:700;">대기 해소 + 기준 표준화</td></tr>
+            <tr><td><b>파일별 코딩 규칙</b><br>(Cursor Rules)</td><td>위키 기반 수동 준수, 편차 발생</td><td>.cursor/rules/ 자동 적용</td><td style="color:var(--green);font-weight:700;">컨벤션 편차 해소</td></tr>
+            <tr><td><b>DB 검증 서브에이전트</b><br>(MSSQL MCP)</td><td>SSMS 수동 확인 반나절~1일</td><td>MCP로 스키마·SP 자동 검증</td><td style="color:var(--green);font-weight:700;">90% 단축</td></tr>
+            <tr><td><b>UI 테스트 에이전트</b><br>(Cursor Browser)</td><td>수동 확인 1~2h/페이지</td><td>브라우저 자동 검증 + CPU 프로파일링</td><td style="color:var(--green);font-weight:700;">80% 단축</td></tr>
+            <tr><td><b>디버깅</b><br>(Debug Mode)</td><td>로그 추적 시행착오 2~8h/건</td><td>런타임 증거 기반 체계적 분석</td><td style="color:var(--green);font-weight:700;">60~70% 단축</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="m"><div class="mv" style="font-size:52px;color:var(--kpi-teal)">3~5배</div><div class="ml" style="font-size:16px;">1인당 생산성 향상<br>(품질 검증 시간 절감)</div></div>
+        <div class="box" style="padding:16px 20px;flex:1;">
+          <div class="label">실제 활용: 리뷰어 Agent 리포트</div>
+          <p style="font-size:15px;color:var(--gray);margin-bottom:8px;">SHPD Admin Frontend — 89개 이슈 자동 탐지 (Critical 11, Warning 52, Info 26)</p>
+          <div class="placeholder" style="min-height:80px;font-size:15px;">📸 shpd_r.png<br>(Code Review Report 스크린샷 삽입 위치)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="pg">08</span><div class="ft"></div>
+</div>
+
+<!-- ═══ S9: [라이브 서비스] Steam 리뷰 + 시장 분석 ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">08</span><h2>Steam 데이터 기반 분석 자동화</h2><span class="sub">라이브 서비스 생산성 · 슈터서비스팀</span></div>
+    <div class="two-col">
+      <div class="box">
+        <h3>Steam 리뷰 분석 프로그램</h3>
+        <div class="label">자체 개발 Python GUI · Steam API + 사내 AI 번역 API + LED-base-16384 · 2024.09~</div>
+        <h4>Before</h4>
+        <p>팀장 1인만 R 스크립트 실행 가능. 29개 언어 번역은 VBA 매크로. 런칭 시 수천 건 리뷰 유입 → <b>팀원 5명 전원 야근 or 1~2명 밤샘</b>해야 일일 리포트 1건 완성.</p>
+        <h4>After</h4>
+        <p>AppID 입력 → 버튼 클릭 → 수집/번역(캐시·중단점 복구)/통계/키워드/그룹핑/AI 요약 → 결과 파일 자동 출력. <b>팀원 2~3명이 독립 분석 가능.</b></p>
+        <div class="metrics" style="margin-top:12px;">
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">-99%</div><div class="ml">8h → 5분</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-teal)">+38%</div><div class="ml">TFD 핫픽스 후 일일 등록량↑</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-teal)">+6.4%p</div><div class="ml">TFD 긍정률 상승</div></div>
+        </div>
+        <p style="font-size:15px;color:var(--gray);margin-top:8px;">※ TFD 런칭 20일간 13회 리포트 제공 → GDC 발표 자료로도 활용</p>
+      </div>
+      <div class="box">
+        <h3>Steam 태그 기반 시장 분석</h3>
+        <div class="label">Python + Steam/Newzoo API + 가중 자카드 유사도 · 2인×3개월 · 2025.09~</div>
+        <h4>Before</h4>
+        <p>평가자의 도메인 지식으로 경쟁작 정성 비교. 장르 수준 분류로는 같은 슈터 내 세부 특성이 다른 게임들이 하나로 묶임. 미출시작 비교 불가.</p>
+        <h4>After</h4>
+        <p>500개 게임 × 231개 태그(15개 카테고리) DB 구축 → 태그 동시 출현도 기반 자동 클러스터링(18개) → 태깅 질문지로 미출시작도 시장 지도에 배치 → 소속 클러스터 성과 데이터와 비교</p>
+        <div class="metrics" style="margin-top:12px;">
+          <div class="m"><div class="mv" style="color:var(--kpi-teal)">500+</div><div class="ml">게임 DB</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-teal)">18</div><div class="ml">슈터 클러스터</div></div>
+          <div class="m"><div class="mv" style="color:var(--kpi-blue)">15분/건</div><div class="ml">정량 분석 표준화</div></div>
+        </div>
+        <p style="font-size:15px;color:var(--gray);margin-top:8px;">※ 프로토타입(엑셀 VBA) → Flask 웹앱 배포 완료</p>
+      </div>
+    </div>
+  </div>
+  <span class="pg">09</span><div class="ft"></div>
+</div>
+
+<!-- ═══ S10: 정량적 성과 종합 ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">09</span><h2>주요 정량적 성과</h2></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>개선 영역</th><th>대표 사례</th><th>핵심 지표</th><th>개선 전</th><th>개선 후</th><th>개선율</th></tr></thead>
+        <tbody>
+          <tr><td>라이브 보안</td><td>안티치트 대응</td><td>수동 작업 시간</td><td>주 4시간</td><td>0시간</td><td class="v-hl">-100%</td></tr>
+          <tr><td>라이브 서비스</td><td>인게임 이벤트 제작</td><td>개발 시간 (4주당)</td><td>10시간</td><td>10분</td><td class="v-hl">-98%</td></tr>
+          <tr><td>라이브 서비스</td><td>Steam 리뷰 분석</td><td>분석 시간 (1회)</td><td>8시간</td><td>5분</td><td class="v-hl">-99%</td></tr>
+          <tr><td>라이브 서비스</td><td>AI 코드 개발 환경</td><td>1인당 생산성</td><td>1인 = 1인</td><td>1인 = 3~5인</td><td class="v-hl">3~5배</td></tr>
+          <tr><td>콘텐츠 개발</td><td>마케팅 영상 제작</td><td>평균 제작 기간</td><td>1~2주</td><td>2~3일</td><td class="v-hl">-79%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>이벤트 페이지 제작</td><td>평균 제작 기간</td><td>3일</td><td>10시간</td><td class="v-hl">-67%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>컨셉 아트 제작</td><td>제작 시간 (1건)</td><td>32시간</td><td>16시간</td><td class="v-hl">-50%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>3D 텍스처 제작</td><td>주 평균 작업 시간</td><td>40시간</td><td>30시간</td><td class="v-hl">-25%</td></tr>
+          <tr><td>라이브 서비스</td><td>Steam 시장 분석</td><td>분석 체계</td><td>정성적 판단</td><td>500게임 DB 기반 정량 분석</td><td class="v-hl">표준화</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <span class="pg">10</span><div class="ft"></div>
+</div>
+
+<!-- ═══ S11: Appendix ═══ -->
+<div class="slide">
+  <div class="band"></div>
+  <div class="si">
+    <div class="sh"><span class="sn">Appendix</span><h2>전체 효율화 항목 (19건)</h2></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>구분</th><th>개선 과제</th><th>핵심 개선 효과</th><th>기존 (분)</th><th>현재 (분)</th><th>단축률</th></tr></thead>
+        <tbody>
+          <tr><td>라이브 보안</td><td>안티치트 대응 효율화</td><td>24시간 자동 대응으로 수동 처리 제거</td><td>1,320</td><td>-</td><td class="v-hl">100%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>컨셉 아트 시안 제작</td><td>아이디어 폭 확대, 완성도 극대화</td><td>1,920</td><td>960</td><td class="v-hl">50%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>3D 모델링 텍스처</td><td>난이도 하락, 퀄리티 상향 평준화</td><td>2,400</td><td>1,680</td><td class="v-hl">30%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>UI/UX 디자인 제작</td><td>품질 일관성 확보, 핵심 디자인 집중</td><td>1,440</td><td>480</td><td class="v-hl">67%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>마케팅 영상 제작</td><td>다양한 영상 에셋 신속 확보</td><td>3,600</td><td>1,200</td><td class="v-hl">67%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>3D 렌더링 방식 변경</td><td>렌더링 시간 단축, 효율성 향상</td><td>480</td><td>168</td><td class="v-hl">65%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>기획서용 이미지 생성</td><td>기획 문서 설득력 강화</td><td>45</td><td>30</td><td class="v-hl">33%</td></tr>
+          <tr><td>콘텐츠 개발</td><td>굿즈 목업/패키지 디자인</td><td>시안 속도와 다양성 확보</td><td>3,600</td><td>720</td><td class="v-hl">80%</td></tr>
+          <tr><td>라이브 서비스</td><td>인게임 이벤트 제작</td><td>휴먼 에러 원천 차단</td><td>600</td><td>10</td><td class="v-hl">98%</td></tr>
+          <tr><td>라이브 서비스</td><td>Steam 리뷰 분석</td><td>누구나 데이터 기반 인사이트 도출</td><td>480</td><td>5</td><td class="v-hl">99%</td></tr>
+          <tr><td>라이브 서비스</td><td>AI 기반 코드 개발</td><td>코드 품질 상향 평준화</td><td>5</td><td>1</td><td class="v-hl">80%</td></tr>
+          <tr><td>라이브 서비스</td><td>프로젝트 빌드/배포</td><td>배포 안정성, 즉시 다음 작업 착수</td><td>28</td><td>5</td><td class="v-hl">82%</td></tr>
+          <tr><td>라이브 서비스</td><td>게임 특화 번역</td><td>번역 품질 향상, 전문 검수 집중</td><td>480</td><td>30</td><td class="v-hl">94%</td></tr>
+          <tr><td>라이브 서비스</td><td>CI/CD 파이프라인</td><td>프로세스 표준화, 장애 최소화</td><td>150</td><td>30</td><td class="v-hl">80%</td></tr>
+          <tr><td>라이브 서비스</td><td>String Preview Tool</td><td>신속한 피드백 반영</td><td>10</td><td>1</td><td class="v-hl">90%</td></tr>
+          <tr><td>라이브 서비스</td><td>DIFF TOOL (패치 비교)</td><td>검수 정확도 향상</td><td>30</td><td>1</td><td class="v-hl">97%</td></tr>
+          <tr><td>라이브 서비스</td><td>해독기 시뮬레이터</td><td>데이터 정합성 확보</td><td>20</td><td>1</td><td class="v-hl">95%</td></tr>
+          <tr><td>라이브 서비스</td><td>AI 클라이언트 코드 작성</td><td>초기 개발 생산성 증대</td><td>30</td><td>25</td><td class="v-hl">17%</td></tr>
+          <tr><td>라이브 서비스</td><td>맞춤형 유니티 스크립트</td><td>단순 반복 업무 완전 자동화</td><td>1</td><td>0</td><td class="v-hl">95%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <span class="pg">Appendix</span><div class="ft"></div>
+</div>
+
+<!-- END -->
+<div class="slide" style="display:flex;align-items:center;justify-content:center;">
+  <div class="band"></div>
+  <p style="font-size:36px;font-weight:700;color:var(--navy);letter-spacing:2px;">End of Document</p>
+  <div class="ft"></div>
+</div>
+
+</body>
+</html>
